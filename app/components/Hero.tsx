@@ -6,15 +6,14 @@ import { Play } from "lucide-react";
 import { usePageReady } from "./LoadingScreen";
 
 const cards = [
-  { src: "/images/hero-cat.jpg", label: "Áo lưới co giãn", bg: "bg-mint/30", rot: -8 },
-  { src: "/images/hero-puppy.jpg", label: "Áo nỉ thu đông", bg: "bg-bubble/60", rot: 4 },
-  { src: "/images/hero-bichon.jpg", label: "Áo lông tai thỏ", bg: "bg-candy/30", rot: -3 },
+  { src: "/images/hero-cat.jpg", label: "Dê bá khí vàng", bg: "bg-mint/30", rot: -8 },
+  { src: "/images/hero-puppy.jpg", label: "Tiền bạc ê hề", bg: "bg-bubble/60", rot: 4 },
+  { src: "/images/hero-bichon.jpg", label: "Lô tô", bg: "bg-candy/30", rot: -3 },
 ];
 
 const stickers = [
-  { text: "100% Cotton Mát Lưng", pos: "top-0 -left-2 md:-left-10", bg: "bg-bubble", r: "-6deg" },
-  { text: "Chống Rụng Lông", pos: "top-1/2 -right-2 md:-right-10", bg: "bg-candy text-white", r: "5deg" },
-  { text: "Size Chuẩn Cho Mèo 2-8kg", pos: "bottom-0 left-4", bg: "bg-mint text-white", r: "-3deg" },
+  { text: "Dê vàng rước lộc", pos: "top-0 -left-2 md:-left-10", bg: "bg-bubble", r: "-6deg" },
+  { text: "Đánh đầu thắng đó", pos: "top-1/2 -right-2 md:-right-10", bg: "bg-candy text-white", r: "5deg" },
 ];
 
 export default function Hero() {
@@ -33,9 +32,9 @@ export default function Hero() {
           transition={{ duration: 0.5, ease: "easeOut", delay: 0 }}
         >
           <h1 className="mt-6 text-4xl font-bold leading-tight md:text-6xl">
-            Biến <span className="text-honey">&apos;Hoàng Thượng&apos;</span> Thành{" "}
+            Cùng Meoww Petshop định hình{" "}
             <span className="relative inline-block text-candy">
-              Fashionista Nhí!
+              phong cách thú cưng của bạn
               <svg
                 aria-hidden
                 viewBox="0 0 500 40"
@@ -60,7 +59,7 @@ export default function Hero() {
             </span>
           </h1>
           <p className="mt-10 md:mt-12 max-w-lg text-lg text-ink/80">
-            Bộ sưu tập hoodie, váy công chúa, nơ cổ và cosplay cưng xỉu độc quyền tại Meow Petshop.
+            Chuyên thời trang và phụ kiện thú cưng cập nhật xu hướng, bắt trend liên tục cùng mức giá yêu thương.
           </p>
         </motion.div>
         <motion.div
@@ -75,16 +74,14 @@ export default function Hero() {
             whileTap={{ scale: 0.97 }}
             className="sticker rounded-full bg-mint px-6 py-3 font-bold text-white"
           >
-            Săn Deal Đồ Tết &amp; Cosplay
+            Bộ sưu tập tết mới nhất 2027
           </motion.a>
           <motion.a
-            href="https://www.tiktok.com/@meowpetshop193"
-            target="_blank"
-            rel="noopener noreferrer"
+            href="#all-products"
             whileHover={{ y: -4 }}
             className="sticker inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 font-bold"
           >
-            <Play size={18} aria-hidden /> Xem Review Mặc Thử Trên TikTok
+            <Play size={18} aria-hidden /> Mẫu quần áo thu đông giữ ấm chó mèo
           </motion.a>
         </motion.div>
       </div>

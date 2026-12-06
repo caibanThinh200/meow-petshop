@@ -26,7 +26,7 @@ import {
 export default function ProductDetail({ product }: { product: Product }) {
   const shouldReduceMotion = useReducedMotion();
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
-  const [selectedSize, setSelectedSize] = useState<Size>("M");
+  const [selectedSize, setSelectedSize] = useState<Size>(product.sizes[0]);
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
   const [activeTab, setActiveTab] = useState<"detail" | "size">("detail");
@@ -189,7 +189,7 @@ export default function ProductDetail({ product }: { product: Product }) {
               </button>
             </div>
             <div role="radiogroup" aria-label="Chọn size" className="mt-2.5 flex gap-2">
-              {SIZES.map((s) => (
+              {product.sizes.map((s) => (
                 <button
                   key={s}
                   type="button"

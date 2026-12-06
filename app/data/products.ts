@@ -30,9 +30,72 @@ export interface Product {
   highlights: string[];
   material: string;
   care: string[];
+  sizes: Size[];
+  featured?: boolean;
 }
 
+const tetCare = [
+  "Giặt tay nhẹ nhàng với nước lạnh, lộn trái khi giặt",
+  "Không dùng chất tẩy mạnh, tránh làm phai họa tiết",
+  "Phơi nơi thoáng mát, tránh ánh nắng gắt",
+  "Ủi mặt trái ở nhiệt độ thấp",
+];
+
+const tetImages = ["/images/hero-cat.jpg", "/images/hero-puppy.jpg", "/images/hero-bichon.jpg"];
+
 export const products: Product[] = [
+  {
+    slug: "de-ba-khi-vang",
+    src: "/images/hero-cat.jpg",
+    name: "Dê bá khí vàng",
+    price: "189.000đ",
+    old: "279.000đ",
+    off: "-32%",
+    images: tetImages,
+    rating: 5,
+    reviews: 64,
+    description:
+      "Bộ đồ Tết Dê vàng rước lộc, màu vàng rực rỡ giúp Boss thành tâm điểm ngày xuân.",
+    highlights: ["Màu vàng may mắn, họa tiết dê vàng", "Vải mềm, co giãn nhẹ", "Dễ mặc, dễ tháo"],
+    material: "Cotton pha spandex mềm mại.",
+    care: tetCare,
+    sizes: ["S", "M", "L"],
+    featured: true,
+  },
+  {
+    slug: "tien-bac-e-he",
+    src: "/images/hero-puppy.jpg",
+    name: "Tiền bạc ê hề",
+    price: "179.000đ",
+    old: "259.000đ",
+    off: "-31%",
+    images: tetImages,
+    rating: 5,
+    reviews: 52,
+    description: "Áo Tết họa tiết tiền vàng, cầu chúc năm mới tiền bạc đầy nhà.",
+    highlights: ["Họa tiết tiền vàng nổi bật", "Vải dày vừa, giữ ấm nhẹ", "Đường may êm, không cộm"],
+    material: "Vải nỉ cotton mềm.",
+    care: tetCare,
+    sizes: ["M", "L", "XL"],
+    featured: true,
+  },
+  {
+    slug: "lo-to",
+    src: "/images/hero-bichon.jpg",
+    name: "Lô tô",
+    price: "169.000đ",
+    old: "249.000đ",
+    off: "-32%",
+    images: tetImages,
+    rating: 4.9,
+    reviews: 41,
+    description: "Áo Tết phong cách lô tô, đánh đầu thắng đó, vui nhộn cho cả nhà.",
+    highlights: ["Họa tiết lô tô vui nhộn", "Chất vải thoáng, thoải mái", "Phù hợp chụp ảnh Tết"],
+    material: "Cotton thoáng khí.",
+    care: tetCare,
+    sizes: ["S", "M", "L", "XL"],
+    featured: true,
+  },
   {
     slug: "ao-luoi-co-gian",
     src: "/images/hero-cat.jpg",
@@ -40,6 +103,7 @@ export const products: Product[] = [
     price: "159.000đ",
     old: "249.000đ",
     off: "-36%",
+    sizes: ["S", "M", "L"],
     images: ["/images/hero-cat.jpg", "/images/hero-bichon.jpg", "/images/hero-puppy.jpg"],
     rating: 4.9,
     reviews: 128,
@@ -66,6 +130,7 @@ export const products: Product[] = [
     price: "129.000đ",
     old: "199.000đ",
     off: "-35%",
+    sizes: ["S", "M"],
     images: ["/images/hero-bichon.jpg", "/images/hero-cat.jpg", "/images/hero-puppy.jpg"],
     rating: 4.8,
     reviews: 96,
@@ -92,6 +157,7 @@ export const products: Product[] = [
     price: "89.000đ",
     old: "149.000đ",
     off: "-40%",
+    sizes: ["M", "L", "XL"],
     images: ["/images/hero-puppy.jpg", "/images/hero-cat.jpg", "/images/hero-bichon.jpg"],
     rating: 4.7,
     reviews: 214,

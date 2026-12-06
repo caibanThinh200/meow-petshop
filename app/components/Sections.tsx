@@ -1,30 +1,19 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import TransitionLink from "./TransitionLink";
-import { Ruler, ShoppingBag } from "lucide-react";
+import { ShoppingBag } from "lucide-react";
 import { useState } from "react";
+import useEmblaCarousel from "embla-carousel-react";
+import Autoplay from "embla-carousel-autoplay";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { usePageReady } from "./LoadingScreen";
-import { useSizeGuide } from "./SizeGuide";
-import { products, SIZES, type Product } from "@/app/data/products";
-
-function SizeGuideLink() {
-  const { open } = useSizeGuide();
-  return (
-    <button
-      type="button"
-      onClick={open}
-      className="inline-flex items-center gap-1 font-semibold text-candy underline decoration-solid underline-offset-4 hover:text-honey"
-    >
-      <Ruler size={16} aria-hidden /> Hướng dẫn chọn size
-    </button>
-  );
-}
+import { products, type Product } from "@/app/data/products";
 
 function DealCard({ d, index }: { d: Product; index: number }) {
   const isReady = usePageReady();
-  const [size, setSize] = useState<(typeof SIZES)[number]>("M");
+  const [size, setSize] = useState(d.sizes[0]);
   const [added, setAdded] = useState(false);
   return (
     <motion.article
@@ -56,7 +45,7 @@ function DealCard({ d, index }: { d: Product; index: number }) {
         <span className="text-sm text-ink/50 line-through">{d.old}</span>
       </p>
       <div role="radiogroup" aria-label="Chọn size" className="mt-3 flex gap-2">
-        {SIZES.map((s) => (
+        {d.sizes.map((s) => (
           <button
             key={s}
             role="radio"
@@ -83,26 +72,106 @@ function DealCard({ d, index }: { d: Product; index: number }) {
   );
 }
 
-export function FlashDeals() {
+function SectionHeading({ title, id }: { title: string; id?: string }) {
   const isReady = usePageReady();
+  return (
+    <motion.h2
+      id={id}
+      className="mb-6 text-3xl font-bold"
+      initial={{ opacity: 0, y: -20 }}
+      whileInView={isReady ? { opacity: 1, y: 0 } : undefined}
+      animate={!isReady ? { opacity: 0, y: -20 } : undefined}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ duration: 0.5, ease: "easeOut" }}
+    >
+      {title}
+    </motion.h2>
+  );
+}
+
+function FeaturedSlider({ items }: { items: Product[] }) {
+  const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true, align: "start" }, [
+    Autoplay({ delay: 4000, stopOnInteraction: false, stopOnMouseEnter: true }),
+  ]);
+  const arrow =
+    "sticker absolute top-1/2 z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white text-ink md:flex";
+  return (
+    <div className="relative">
+      <div className="overflow-hidden px-3 py-4" ref={emblaRef}>
+        <div className="flex -ml-6">
+          {items.map((d, i) => (
+            <div key={d.slug} className="min-w-0 shrink-0 grow-0 basis-[85%] pl-6 sm:basis-1/2 lg:basis-1/3">
+              <DealCard d={d} index={i} />
+            </div>
+          ))}
+        </div>
+      </div>
+      <button type="button" aria-label="Trước" onClick={() => emblaApi?.scrollPrev()} className={`${arrow} -left-4`}>
+        <ChevronLeft aria-hidden />
+      </button>
+      <button type="button" aria-label="Sau" onClick={() => emblaApi?.scrollNext()} className={`${arrow} -right-4`}>
+        <ChevronRight aria-hidden />
+      </button>
+    </div>
+  );
+}
+
+function FeaturedHeading() {
+  const isReady = usePageReady();
+  const reduceMotion = useReducedMotion();
+  return (
+    <motion.h2
+      className="mb-8 text-3xl font-bold text-[#FAB42C]"
+      initial={{ opacity: 0, y: -20 }}
+      whileInView={isReady ? { opacity: 1, y: 0 } : undefined}
+      animate={!isReady ? { opacity: 0, y: -20 } : undefined}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ duration: 0.5, ease: "easeOut" }}
+    >
+      <span className="relative inline-block">
+        🐐 Dê bá khí - năm mới vạn sự như ý
+        <svg
+          aria-hidden
+          viewBox="0 0 500 40"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute -bottom-[0.4em] left-0 h-[0.4em] w-full overflow-visible"
+          fill="none"
+        >
+          <motion.path
+            d="M2 20 Q 27 2, 52 20 T 102 20 T 152 20 T 202 20 T 252 20 T 302 20 T 352 20 T 402 20 T 452 20 T 502 20"
+            stroke="currentColor"
+            strokeWidth={4}
+            strokeLinecap="round"
+            vectorEffect="non-scaling-stroke"
+            initial={{ pathLength: 0, opacity: 0 }}
+            whileInView={isReady ? { pathLength: 1, opacity: 1 } : undefined}
+            viewport={{ once: true, margin: "-60px" }}
+            transition={{
+              pathLength: { duration: reduceMotion ? 0 : 1.4, ease: [0.45, 0, 0.25, 1], delay: reduceMotion ? 0 : 0.4 },
+              opacity: { duration: 0.1, delay: reduceMotion ? 0 : 0.4 },
+            }}
+          />
+        </svg>
+      </span>
+    </motion.h2>
+  );
+}
+
+export function FlashDeals() {
+  const featured = products.filter((p) => p.featured);
+  const others = products;
 
   return (
     <section id="deals" className="mx-auto w-full max-w-6xl px-5 py-12 pb-24">
-      <motion.div
-        className="mb-6 flex flex-wrap items-end justify-between gap-3"
-        initial={{ opacity: 0, y: -20 }}
-        whileInView={isReady ? { opacity: 1, y: 0 } : undefined}
-        animate={!isReady ? { opacity: 0, y: -20 } : undefined}
-        viewport={{ once: true, margin: "-60px" }}
-        transition={{ duration: 0.5, ease: "easeOut" }}
-      >
-        <h2 className="text-3xl font-bold">⚡ Flash Fashion Deals</h2>
-        <SizeGuideLink />
-      </motion.div>
-      <div className="grid gap-6 md:grid-cols-3">
-        {products.map((d, i) => (
-          <DealCard key={d.name} d={d} index={i} />
-        ))}
+      <FeaturedHeading />
+      <FeaturedSlider items={featured} />
+      <div className="mt-16 scroll-mt-24">
+        <SectionHeading id="all-products" title="Tất cả sản phẩm" />
+        <div className="grid gap-6 md:grid-cols-3">
+          {others.map((d, i) => (
+            <DealCard key={d.slug} d={d} index={i} />
+          ))}
+        </div>
       </div>
     </section>
   );
