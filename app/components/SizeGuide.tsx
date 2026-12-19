@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Ruler, X } from "lucide-react";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { sizeRows } from "@/app/data/products";
+import { sizeRows } from "@/app/data/types";
 
 const SizeGuideContext = createContext<{ open: () => void }>({ open: () => {} });
 

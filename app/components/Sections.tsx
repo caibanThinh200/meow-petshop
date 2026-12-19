@@ -9,11 +9,11 @@ import useEmblaCarousel from "embla-carousel-react";
 import Autoplay from "embla-carousel-autoplay";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { usePageReady } from "./LoadingScreen";
-import { products, type Product } from "@/app/data/products";
+import { formatVND, type Product } from "@/app/data/types";
 
 function DealCard({ d, index }: { d: Product; index: number }) {
   const isReady = usePageReady();
-  const [size, setSize] = useState(d.sizes[0]);
+  const [size, setSize] = useState<string | null>(d.sizes[0] ?? null);
   const [added, setAdded] = useState(false);
   return (
     <motion.article
@@ -25,9 +25,6 @@ function DealCard({ d, index }: { d: Product; index: number }) {
       whileHover={{ y: -6, transition: { duration: 0.2, delay: 0 } }}
       className="sticker relative rounded-3xl bg-white p-5"
     >
-      <span className="sticker pointer-events-none absolute -right-3 -top-3 z-10 rotate-12 rounded-full bg-bubble px-3 py-1 text-sm font-bold">
-        {d.off}
-      </span>
       <TransitionLink href={`/products/${d.slug}`} aria-label={d.name} className="group block">
         <div className="relative h-48 overflow-hidden rounded-2xl bg-honey/20">
           <Image
@@ -41,24 +38,31 @@ function DealCard({ d, index }: { d: Product; index: number }) {
         <h3 className="mt-4 text-lg font-bold transition-colors group-hover:text-candy">{d.name}</h3>
       </TransitionLink>
       <p className="mt-1">
-        <span className="text-xl font-bold text-candy">{d.price}</span>{" "}
-        <span className="text-sm text-ink/50 line-through">{d.old}</span>
+        <span className="text-sm text-ink/60">Từ </span>
+        <span className="text-xl font-bold text-candy">{formatVND(d.minPrice)}</span>
       </p>
-      <div role="radiogroup" aria-label="Chọn size" className="mt-3 flex gap-2">
-        {d.sizes.map((s) => (
-          <button
-            key={s}
-            role="radio"
-            aria-checked={size === s}
-            onClick={() => setSize(s)}
-            className={`h-9 w-9 rounded-full border-2 border-solid border-ink text-sm font-bold transition ${
-              size === s ? "bg-honey text-white" : "bg-cream hover:bg-bubble/50"
-            }`}
-          >
-            {s}
-          </button>
-        ))}
-      </div>
+      {d.sizes.length > 0 && (
+        <div role="radiogroup" aria-label="Chọn size" className="mt-3 flex flex-wrap gap-2">
+          {d.sizes.slice(0, 4).map((s) => (
+            <button
+              key={s}
+              role="radio"
+              aria-checked={size === s}
+              onClick={() => setSize(s)}
+              className={`h-9 min-w-9 rounded-full border-2 border-solid border-ink px-2 text-sm font-bold transition ${
+                size === s ? "bg-honey text-white" : "bg-cream hover:bg-bubble/50"
+              }`}
+            >
+              {s}
+            </button>
+          ))}
+          {d.sizes.length > 4 && (
+            <span className="flex h-9 items-center text-sm font-bold text-ink/60">
+              +{d.sizes.length - 4}
+            </span>
+          )}
+        </div>
+      )}
       <motion.button
         whileTap={{ scale: 0.95 }}
         onClick={() => setAdded(true)}
@@ -66,7 +70,7 @@ function DealCard({ d, index }: { d: Product; index: number }) {
         className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-mint py-3 font-bold text-white"
       >
         <ShoppingBag size={18} aria-hidden />
-        {added ? `Đã thêm size ${size} ✓` : "Thêm vào giỏ"}
+        {added ? `Đã thêm${size ? ` size ${size}` : ""} ✓` : "Thêm vào giỏ"}
       </motion.button>
     </motion.article>
   );
@@ -157,7 +161,7 @@ function FeaturedHeading() {
   );
 }
 
-export function FlashDeals() {
+export function FlashDeals({ products }: { products: Product[] }) {
   const featured = products.filter((p) => p.featured);
   const others = products;
 

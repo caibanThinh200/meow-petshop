@@ -16,17 +16,32 @@ import {
   Truck,
 } from "lucide-react";
 import { useRef, useState } from "react";
-import {
-  type Product,
-  type Size,
-  SIZES,
-  sizeRows,
-} from "@/app/data/products";
+import { type Product, formatVND, sizeRows } from "@/app/data/types";
+
+function sanitizeHtml(html: string): string {
+  return html
+    .replace(/<\s*(script|style|iframe|object|embed)[\s\S]*?<\s*\/\s*\1\s*>/gi, "")
+    .replace(/<\s*(script|style|iframe|object|embed)[^>]*>/gi, "")
+    .replace(/\s+on\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+    .replace(/(href|src)\s*=\s*("\s*javascript:[^"]*"|'\s*javascript:[^']*')/gi, "$1=\"#\"");
+}
 
 export default function ProductDetail({ product }: { product: Product }) {
   const shouldReduceMotion = useReducedMotion();
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
-  const [selectedSize, setSelectedSize] = useState<Size>(product.sizes[0]);
+  const [selectedStyle, setSelectedStyle] = useState<string | null>(product.styles[0] ?? null);
+  const [selectedSizeRaw, setSelectedSize] = useState<string | null>(product.sizes[0] ?? null);
+  const styleVariants = product.variants.filter(
+    (v) => selectedStyle == null || v.style === selectedStyle,
+  );
+  const availableSizes = product.sizes.filter((sz) => styleVariants.some((v) => v.size === sz));
+  const selectedSize =
+    selectedSizeRaw && availableSizes.includes(selectedSizeRaw)
+      ? selectedSizeRaw
+      : (availableSizes[0] ?? null);
+  const selectedVariant =
+    styleVariants.find((v) => v.size === selectedSize) ?? styleVariants[0] ?? product.variants[0];
+  const selectionLabel = [selectedStyle, selectedSize].filter(Boolean).join(" / ");
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
   const [activeTab, setActiveTab] = useState<"detail" | "size">("detail");
@@ -93,9 +108,6 @@ export default function ProductDetail({ product }: { product: Product }) {
         {/* Left Column: Gallery */}
         <div>
           <div className="sticker relative aspect-square overflow-hidden rounded-3xl bg-honey/20">
-            <span className="sticker pointer-events-none absolute right-4 top-4 z-10 rotate-12 rounded-full bg-bubble px-3 py-1 font-bold">
-              {product.off}
-            </span>
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeImage}
@@ -157,54 +169,88 @@ export default function ProductDetail({ product }: { product: Product }) {
 
           <h1 className="mt-3 text-3xl font-bold md:text-4xl">{product.name}</h1>
 
-          {/* Rating */}
-          <div className="mt-2 flex items-center gap-1.5 text-sm font-semibold text-ink/80">
-            <Star className="h-5 w-5 fill-bubble text-bubble" aria-hidden />
-            <span>★ {product.rating}</span>
-            <span className="text-ink/50">({product.reviews} đánh giá)</span>
-          </div>
+          {product.rating != null && (
+            <div className="mt-2 flex items-center gap-1.5 text-sm font-semibold text-ink/80">
+              <Star className="h-5 w-5 fill-bubble text-bubble" aria-hidden />
+              <span>★ {product.rating}</span>
+              {product.reviews != null && (
+                <span className="text-ink/50">({product.reviews} đánh giá)</span>
+              )}
+            </div>
+          )}
 
           {/* Price */}
           <div className="mt-3 flex items-center gap-3">
-            <span className="text-3xl font-bold text-candy">{product.price}</span>
-            <span className="text-lg text-ink/50 line-through">{product.old}</span>
-            <span className="sticker rounded-full bg-bubble px-2.5 py-0.5 text-sm font-bold">
-              {product.off}
+            <span className="text-3xl font-bold text-candy">
+              {selectedVariant ? formatVND(selectedVariant.price) : formatVND(product.minPrice)}
             </span>
+            {selectedVariant?.oldPrice != null && selectedVariant.oldPrice > selectedVariant.price && (
+              <span className="text-lg text-ink/50 line-through">
+                {formatVND(selectedVariant.oldPrice)}
+              </span>
+            )}
+            {selectedVariant?.isCombo && (
+              <span className="sticker rounded-full bg-bubble px-2.5 py-0.5 text-sm font-bold">Combo</span>
+            )}
           </div>
 
-          {/* Short Description */}
-          <p className="mt-4 text-ink/80 leading-relaxed">{product.description}</p>
+          {/* Style Picker */}
+          {product.styles.length > 0 && (
+            <div className="mt-6">
+              <span className="text-sm font-bold">Chọn mẫu</span>
+              <div role="radiogroup" aria-label="Chọn mẫu" className="mt-2.5 flex flex-wrap gap-2">
+                {product.styles.map((st) => (
+                  <button
+                    key={st}
+                    type="button"
+                    role="radio"
+                    aria-checked={selectedStyle === st}
+                    onClick={() => setSelectedStyle(st)}
+                    className={`rounded-full border-2 border-solid border-ink px-4 py-2 text-sm font-bold transition ${
+                      selectedStyle === st ? "bg-honey text-white" : "bg-cream hover:bg-bubble/50"
+                    }`}
+                  >
+                    {st}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Size Picker */}
-          <div className="mt-6">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-bold">Chọn size</span>
-              <button
-                type="button"
-                onClick={handleOpenSizeGuideTab}
-                className="inline-flex items-center gap-1 text-sm font-semibold text-candy underline decoration-solid underline-offset-4 hover:text-honey"
-              >
-                <Ruler size={14} aria-hidden /> Bảng size
-              </button>
-            </div>
-            <div role="radiogroup" aria-label="Chọn size" className="mt-2.5 flex gap-2">
-              {product.sizes.map((s) => (
+          {availableSizes.length > 0 && (
+            <div className="mt-6">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-bold">Chọn size</span>
                 <button
-                  key={s}
                   type="button"
-                  role="radio"
-                  aria-checked={selectedSize === s}
-                  onClick={() => setSelectedSize(s)}
-                  className={`h-11 w-11 rounded-full border-2 border-solid border-ink text-sm font-bold transition ${
-                    selectedSize === s ? "bg-honey text-white" : "bg-cream hover:bg-bubble/50"
-                  }`}
+                  onClick={handleOpenSizeGuideTab}
+                  className="inline-flex items-center gap-1 text-sm font-semibold text-candy underline decoration-solid underline-offset-4 hover:text-honey"
                 >
-                  {s}
+                  <Ruler size={14} aria-hidden /> Bảng size
                 </button>
-              ))}
+              </div>
+              <div role="radiogroup" aria-label="Chọn size" className="mt-2.5 flex flex-wrap gap-2">
+                {availableSizes.map((sz) => (
+                  <button
+                    key={sz}
+                    type="button"
+                    role="radio"
+                    aria-checked={selectedSize === sz}
+                    onClick={() => setSelectedSize(sz)}
+                    className={`h-11 min-w-11 rounded-full border-2 border-solid border-ink px-3 text-sm font-bold transition ${
+                      selectedSize === sz ? "bg-honey text-white" : "bg-cream hover:bg-bubble/50"
+                    }`}
+                  >
+                    {sz}
+                  </button>
+                ))}
+              </div>
+              {selectedVariant?.weightRange && (
+                <p className="mt-2 text-sm text-ink/60">Phù hợp bé {selectedVariant.weightRange}</p>
+              )}
             </div>
-          </div>
+          )}
 
           {/* Quantity Stepper */}
           <div className="mt-6 flex items-center gap-4">
@@ -240,7 +286,7 @@ export default function ProductDetail({ product }: { product: Product }) {
             className="sticker mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-mint py-4 text-lg font-bold text-white transition hover:brightness-105"
           >
             <ShoppingBag size={20} aria-hidden />
-            {added ? `Đã thêm ${qty} × size ${selectedSize} ✓` : "Thêm vào giỏ"}
+            {added ? `Đã thêm ${qty} × ${selectionLabel || product.name} ✓` : "Thêm vào giỏ"}
           </motion.button>
 
           {/* Perks Row */}
@@ -311,43 +357,10 @@ export default function ProductDetail({ product }: { product: Product }) {
               >
                 <div>
                   <h2 className="text-2xl font-bold">Mô tả sản phẩm</h2>
-                  <p className="mt-2 text-ink/80 leading-relaxed">{product.description}</p>
-                </div>
-
-                <div>
-                  <h3 className="text-xl font-bold">Điểm nổi bật</h3>
-                  <ul className="mt-3 space-y-2">
-                    {product.highlights.map((h, i) => (
-                      <li key={i} className="flex items-start gap-2.5">
-                        <span className="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-mint/20 text-mint">
-                          <Check size={14} className="stroke-[3]" aria-hidden />
-                        </span>
-                        <span className="text-ink/90">{h}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="grid gap-4 pt-2 md:grid-cols-2">
-                  <div className="rounded-2xl border-2 border-dashed border-ink/20 bg-cream p-4">
-                    <h4 className="flex items-center gap-1.5 font-bold text-honey">
-                      <Shirt size={18} aria-hidden /> Chất liệu
-                    </h4>
-                    <p className="mt-2 text-sm leading-relaxed text-ink/80">{product.material}</p>
-                  </div>
-                  <div className="rounded-2xl border-2 border-dashed border-ink/20 bg-cream p-4">
-                    <h4 className="flex items-center gap-1.5 font-bold text-candy">
-                      <RefreshCw size={18} aria-hidden /> Hướng dẫn giặt
-                    </h4>
-                    <ul className="mt-2 space-y-1 text-sm text-ink/80">
-                      {product.care.map((c, i) => (
-                        <li key={i} className="flex items-start gap-2">
-                          <span className="font-bold text-candy">•</span>
-                          <span>{c}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
+                  <div
+                    className="product-html mt-3 space-y-3 leading-relaxed text-ink/80 [&_h2]:mt-4 [&_h2]:text-xl [&_h2]:font-bold [&_h3]:mt-3 [&_h3]:text-lg [&_h3]:font-bold [&_strong]:font-bold"
+                    dangerouslySetInnerHTML={{ __html: sanitizeHtml(product.descriptionHtml) }}
+                  />
                 </div>
               </motion.div>
             ) : (
