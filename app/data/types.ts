@@ -1,4 +1,5 @@
-export const SIZE_ORDER = ["XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL", "5XL", "6XL", "7XL", "8XL", "9XL"];
+export const DISCOUNT_PERCENT = 40;
+export const SIZE_ORDER = ["XS", "S", "M", "L", "XL", "XXL", "2XL", "3XL", "4XL", "5XL", "6XL", "7XL", "8XL", "9XL"];
 
 export interface SizeRow {
   size: string;
@@ -39,6 +40,7 @@ export interface Product {
   src: string;
   minPrice: number;
   maxPrice: number;
+  minOldPrice: number | null;
   styles: string[];
   sizes: string[];
   variants: Variant[];

@@ -13,7 +13,7 @@ import {
   Truck,
 } from "lucide-react";
 import { useRef, useState } from "react";
-import { type Product, formatVND, sizeRows } from "@/app/data/types";
+import { DISCOUNT_PERCENT, type Product, formatVND, sizeRows } from "@/app/data/types";
 
 function sanitizeHtml(html: string): string {
   return html
@@ -38,6 +38,9 @@ export default function ProductDetail({ product }: { product: Product }) {
       : (availableSizes[0] ?? null);
   const selectedVariant =
     styleVariants.find((v) => v.size === selectedSize) ?? styleVariants[0] ?? product.variants[0];
+  const displayPrice = selectedVariant ? selectedVariant.price : product.minPrice;
+  const displayOldPrice = selectedVariant ? selectedVariant.oldPrice : product.minOldPrice;
+  const hasDiscount = displayOldPrice != null && displayOldPrice > displayPrice;
   const [activeTab, setActiveTab] = useState<"detail" | "size">("detail");
 
   const tabsRef = useRef<HTMLDivElement>(null);
@@ -102,6 +105,11 @@ export default function ProductDetail({ product }: { product: Product }) {
         {/* Left Column: Gallery */}
         <div>
           <div className="sticker relative aspect-square overflow-hidden rounded-3xl bg-honey/20">
+            {hasDiscount && (
+              <span className="sticker pointer-events-none absolute right-4 top-4 z-10 rotate-12 rounded-full bg-bubble px-3 py-1 font-bold">
+                -{DISCOUNT_PERCENT}%
+              </span>
+            )}
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeImage}
@@ -174,13 +182,18 @@ export default function ProductDetail({ product }: { product: Product }) {
           )}
 
           {/* Price */}
-          <div className="mt-3 flex items-center gap-3">
+          <div className="mt-3 flex flex-wrap items-center gap-3">
             <span className="text-3xl font-bold text-candy">
-              {selectedVariant ? formatVND(selectedVariant.price) : formatVND(product.minPrice)}
+              {formatVND(displayPrice)}
             </span>
-            {selectedVariant?.oldPrice != null && selectedVariant.oldPrice > selectedVariant.price && (
+            {hasDiscount && (
               <span className="text-lg text-ink/50 line-through">
-                {formatVND(selectedVariant.oldPrice)}
+                {formatVND(displayOldPrice)}
+              </span>
+            )}
+            {hasDiscount && (
+              <span className="sticker rounded-full bg-bubble px-2.5 py-0.5 text-sm font-bold">
+                -{DISCOUNT_PERCENT}%
               </span>
             )}
             {selectedVariant?.isCombo && (

@@ -1,7 +1,7 @@
 "use client";
 
-import { motion } from "framer-motion";
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
+import { motion, useInView } from "framer-motion";
 import { usePageReady } from "./LoadingScreen";
 
 export default function Reveal({
@@ -15,16 +15,17 @@ export default function Reveal({
   id?: string;
   delay?: number;
 }) {
+  const ref = useRef<HTMLElement>(null);
   const isReady = usePageReady();
+  const inView = useInView(ref, { once: true });
 
   return (
     <motion.section
+      ref={ref}
       id={id}
       className={className}
       initial={{ opacity: 0, y: -20 }}
-      whileInView={isReady ? { opacity: 1, y: 0 } : undefined}
-      animate={!isReady ? { opacity: 0, y: -20 } : undefined}
-      viewport={{ once: true, margin: "-60px" }}
+      animate={isReady && inView ? { opacity: 1, y: 0 } : { opacity: 0, y: -20 }}
       transition={{ duration: 0.5, ease: "easeOut", delay }}
     >
       {children}

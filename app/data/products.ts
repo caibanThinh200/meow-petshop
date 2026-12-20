@@ -1,6 +1,6 @@
 import { cacheLife } from "next/cache";
 import { supabase } from "@/lib/supabase";
-import { SIZE_ORDER, type Product, type Variant } from "./types";
+import { DISCOUNT_PERCENT, SIZE_ORDER, type Product, type Variant } from "./types";
 
 export type { Product, Variant } from "./types";
 export { SIZE_ORDER, sizeRows, formatVND, type SizeRow } from "./types";
@@ -44,20 +44,25 @@ function resolveTiktokUrl(r: RawProduct): string {
 function mapProduct(r: RawProduct): Product {
   const variants: Variant[] = [...(r.product_variants ?? [])]
     .sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
-    .map((v) => ({
-      skuId: v.tiktok_sku_id,
-      style: v.style,
-      size: v.size,
-      weightRange: v.weight_range,
-      price: v.price,
-      oldPrice: v.old_price,
-      isCombo: v.is_combo,
-      weightG: v.weight_g,
-    }));
+    .map((v) => {
+      const originalPrice = v.price;
+      const discountedPrice = Math.round(originalPrice * (1 - DISCOUNT_PERCENT / 100));
+      return {
+        skuId: v.tiktok_sku_id,
+        style: v.style,
+        size: v.size,
+        weightRange: v.weight_range,
+        price: discountedPrice,
+        oldPrice: originalPrice,
+        isCombo: v.is_combo,
+        weightG: v.weight_g,
+      };
+    });
   const images = [...(r.product_images ?? [])]
     .sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
     .map((i) => i.url);
   const prices = variants.map((v) => v.price);
+  const oldPrices = variants.map((v) => v.oldPrice).filter((p): p is number => p != null);
   const styles = [...new Set(variants.map((v) => v.style).filter((s): s is string => !!s))];
   const sizes = [...new Set(variants.map((v) => v.size).filter((s): s is string => !!s))].sort(
     (a, b) => SIZE_ORDER.indexOf(a) - SIZE_ORDER.indexOf(b),
@@ -75,6 +80,7 @@ function mapProduct(r: RawProduct): Product {
     src: images[0] ?? "/images/hero-cat.jpg",
     minPrice: prices.length ? Math.min(...prices) : 0,
     maxPrice: prices.length ? Math.max(...prices) : 0,
+    minOldPrice: oldPrices.length ? Math.min(...oldPrices) : null,
     styles,
     sizes,
     variants,
