@@ -91,7 +91,7 @@ export default function ProductDetail({ product }: { product: Product }) {
           </li>
           <li>
             <TransitionLink href="/#deals" className="transition hover:text-candy">
-              Flash Deals
+              Tết 2027
             </TransitionLink>
           </li>
           <li aria-hidden="true">
@@ -164,7 +164,7 @@ export default function ProductDetail({ product }: { product: Product }) {
         {/* Right Column: Info */}
         <div className="sticker rounded-3xl bg-white p-6 md:p-8">
           <span className="sticker inline-block -rotate-2 rounded-full bg-candy px-3 py-1 text-sm font-bold text-white">
-            🔥 Flash Deal
+            🧧 Tết 2027
           </span>
 
           <h1 className="mt-3 text-3xl font-bold md:text-4xl">{product.name}</h1>

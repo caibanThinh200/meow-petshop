@@ -25,8 +25,20 @@ interface RawProduct {
   featured: boolean;
   rating: number | string | null;
   reviews: number | null;
+  tiktok_product_id: string | null;
+  tiktok_url: string | null;
   product_variants: RawVariant[] | null;
   product_images: { url: string; position: number | null }[] | null;
+}
+
+const DEFAULT_TIKTOK_URL = "https://www.tiktok.com/@meowpetshop193";
+
+function resolveTiktokUrl(r: RawProduct): string {
+  const url = r.tiktok_url?.trim();
+  if (url) return url;
+  const productId = r.tiktok_product_id?.trim();
+  if (productId) return `https://www.tiktok.com/view/product/${productId}`;
+  return DEFAULT_TIKTOK_URL;
 }
 
 function mapProduct(r: RawProduct): Product {
@@ -58,6 +70,7 @@ function mapProduct(r: RawProduct): Product {
     featured: r.featured,
     rating: r.rating == null ? null : Number(r.rating),
     reviews: r.reviews,
+    tiktokUrl: resolveTiktokUrl(r),
     images,
     src: images[0] ?? "/images/hero-cat.jpg",
     minPrice: prices.length ? Math.min(...prices) : 0,
@@ -74,7 +87,7 @@ export async function getProducts(): Promise<Product[]> {
   const { data, error } = await supabase
     .from("products")
     .select(
-      "slug,name,category,description_html,featured,rating,reviews,created_at,product_variants(tiktok_sku_id,style,size,weight_range,price,old_price,is_combo,weight_g,position),product_images(url,position)",
+      "slug,name,category,description_html,featured,rating,reviews,tiktok_product_id,tiktok_url,created_at,product_variants(tiktok_sku_id,style,size,weight_range,price,old_price,is_combo,weight_g,position),product_images(url,position)",
     )
     .eq("status", "active")
     .order("featured", { ascending: false })

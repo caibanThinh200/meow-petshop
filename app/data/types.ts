@@ -34,6 +34,7 @@ export interface Product {
   featured: boolean;
   rating: number | null;
   reviews: number | null;
+  tiktokUrl: string;
   images: string[];
   src: string;
   minPrice: number;

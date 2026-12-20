@@ -3,7 +3,6 @@
 import { motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import TransitionLink from "./TransitionLink";
-import { ShoppingBag } from "lucide-react";
 import { useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import Autoplay from "embla-carousel-autoplay";
@@ -11,10 +10,18 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { usePageReady } from "./LoadingScreen";
 import { formatVND, type Product } from "@/app/data/types";
 
+const TIKTOK_ICON_PATH =
+  "M19.6 6.8a4.8 4.8 0 0 1-3.8-4.3h-3.3v13.3a2.7 2.7 0 1 1-2.7-2.7c.3 0 .5 0 .8.1V9.8a6 6 0 1 0 5.2 5.9V9.4a8 8 0 0 0 4.700 1.500V7.600c-.3 0-.6-.1-.9-.8z";
+
+const isTet = (p: Product) =>
+  p.name.normalize("NFC").toLowerCase().includes("tết") ||
+  p.slug.includes("-tet-") ||
+  p.slug.startsWith("tet-") ||
+  p.slug.endsWith("-tet");
+
 function DealCard({ d, index }: { d: Product; index: number }) {
   const isReady = usePageReady();
   const [size, setSize] = useState<string | null>(d.sizes[0] ?? null);
-  const [added, setAdded] = useState(false);
   return (
     <motion.article
       initial={{ opacity: 0, y: -20 }}
@@ -43,7 +50,7 @@ function DealCard({ d, index }: { d: Product; index: number }) {
       </p>
       {d.sizes.length > 0 && (
         <div role="radiogroup" aria-label="Chọn size" className="mt-3 flex flex-wrap gap-2">
-          {d.sizes.slice(0, 4).map((s) => (
+          {d.sizes.map((s) => (
             <button
               key={s}
               role="radio"
@@ -56,22 +63,20 @@ function DealCard({ d, index }: { d: Product; index: number }) {
               {s}
             </button>
           ))}
-          {d.sizes.length > 4 && (
-            <span className="flex h-9 items-center text-sm font-bold text-ink/60">
-              +{d.sizes.length - 4}
-            </span>
-          )}
         </div>
       )}
-      <motion.button
+      <motion.a
         whileTap={{ scale: 0.95 }}
-        onClick={() => setAdded(true)}
-        aria-live="polite"
-        className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-mint py-3 font-bold text-white"
+        href={d.tiktokUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-ink py-3 font-bold text-white"
       >
-        <ShoppingBag size={18} aria-hidden />
-        {added ? `Đã thêm${size ? ` size ${size}` : ""} ✓` : "Thêm vào giỏ"}
-      </motion.button>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden>
+          <path d={TIKTOK_ICON_PATH} />
+        </svg>
+        Mua trên TikTok Shop
+      </motion.a>
     </motion.article>
   );
 }
@@ -162,14 +167,18 @@ function FeaturedHeading() {
 }
 
 export function FlashDeals({ products }: { products: Product[] }) {
-  const featured = products.filter((p) => p.featured);
+  const tetProducts = products.filter(isTet);
   const others = products;
 
   return (
     <section id="deals" className="mx-auto w-full max-w-6xl px-5 py-12 pb-24">
-      <FeaturedHeading />
-      <FeaturedSlider items={featured} />
-      <div className="mt-16 scroll-mt-24">
+      {tetProducts.length > 0 && (
+        <>
+          <FeaturedHeading />
+          <FeaturedSlider items={tetProducts} />
+        </>
+      )}
+      <div className={tetProducts.length > 0 ? "mt-16 scroll-mt-24" : "scroll-mt-24"}>
         <SectionHeading id="all-products" title="Tất cả sản phẩm" />
         <div className="grid gap-6 md:grid-cols-3">
           {others.map((d, i) => (
