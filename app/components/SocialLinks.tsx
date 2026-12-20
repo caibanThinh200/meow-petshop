@@ -1,9 +1,12 @@
+export const TIKTOK_ICON_PATH =
+  "M19.6 6.8a4.8 4.8 0 0 1-3.8-4.3h-3.3v13.3a2.7 2.7 0 1 1-2.7-2.7c.3 0 .5 0 .8.1V9.8a6 6 0 1 0 5.2 5.9V9.4a8 8 0 0 0 4.700 1.500V7.600c-.3 0-.6-.1-.9-.8z";
+
 const LINKS = [
   {
     name: "TikTok",
     href: "https://www.tiktok.com/@meowpetshop193",
     bg: "bg-ink",
-    path: "M19.6 6.8a4.8 4.8 0 0 1-3.8-4.3h-3.3v13.3a2.7 2.7 0 1 1-2.7-2.7c.3 0 .5 0 .8.1V9.8a6 6 0 1 0 5.2 5.9V9.4a8 8 0 0 0 4.700 1.500V7.600c-.3 0-.6-.1-.9-.8z",
+    path: TIKTOK_ICON_PATH,
   },
   /* Temporarily hidden — restore when Instagram/Facebook are ready
   {

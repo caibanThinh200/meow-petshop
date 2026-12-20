@@ -3,15 +3,12 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import TransitionLink from "./TransitionLink";
+import { TIKTOK_ICON_PATH } from "./SocialLinks";
 import {
-  Check,
   ChevronRight,
-  Minus,
-  Plus,
   RefreshCw,
   Ruler,
   Shirt,
-  ShoppingBag,
   Star,
   Truck,
 } from "lucide-react";
@@ -41,9 +38,6 @@ export default function ProductDetail({ product }: { product: Product }) {
       : (availableSizes[0] ?? null);
   const selectedVariant =
     styleVariants.find((v) => v.size === selectedSize) ?? styleVariants[0] ?? product.variants[0];
-  const selectionLabel = [selectedStyle, selectedSize].filter(Boolean).join(" / ");
-  const [qty, setQty] = useState(1);
-  const [added, setAdded] = useState(false);
   const [activeTab, setActiveTab] = useState<"detail" | "size">("detail");
 
   const tabsRef = useRef<HTMLDivElement>(null);
@@ -252,42 +246,19 @@ export default function ProductDetail({ product }: { product: Product }) {
             </div>
           )}
 
-          {/* Quantity Stepper */}
-          <div className="mt-6 flex items-center gap-4">
-            <span className="text-sm font-bold">Số lượng:</span>
-            <div className="sticker inline-flex items-center rounded-full bg-cream">
-              <button
-                type="button"
-                aria-label="Giảm số lượng"
-                disabled={qty <= 1}
-                onClick={() => setQty((q) => Math.max(1, q - 1))}
-                className="flex h-10 w-10 items-center justify-center rounded-full font-bold transition hover:bg-bubble/40 disabled:opacity-40"
-              >
-                <Minus size={16} aria-hidden />
-              </button>
-              <span className="w-10 text-center text-lg font-bold select-none">{qty}</span>
-              <button
-                type="button"
-                aria-label="Tăng số lượng"
-                disabled={qty >= 10}
-                onClick={() => setQty((q) => Math.min(10, q + 1))}
-                className="flex h-10 w-10 items-center justify-center rounded-full font-bold transition hover:bg-bubble/40 disabled:opacity-40"
-              >
-                <Plus size={16} aria-hidden />
-              </button>
-            </div>
-          </div>
-
-          {/* CTA Add to Cart */}
-          <motion.button
+          {/* CTA TikTok Shop */}
+          <motion.a
             whileTap={{ scale: 0.95 }}
-            onClick={() => setAdded(true)}
-            aria-live="polite"
-            className="sticker mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-mint py-4 text-lg font-bold text-white transition hover:brightness-105"
+            href={product.tiktokUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="sticker mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-ink py-4 text-lg font-bold text-white transition hover:brightness-105"
           >
-            <ShoppingBag size={20} aria-hidden />
-            {added ? `Đã thêm ${qty} × ${selectionLabel || product.name} ✓` : "Thêm vào giỏ"}
-          </motion.button>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden>
+              <path d={TIKTOK_ICON_PATH} />
+            </svg>
+            Mua trên TikTok Shop
+          </motion.a>
 
           {/* Perks Row */}
           <div className="mt-6 flex flex-wrap gap-2">
