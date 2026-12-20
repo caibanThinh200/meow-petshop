@@ -4,14 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import TransitionLink from "./TransitionLink";
 import { TIKTOK_ICON_PATH } from "./SocialLinks";
-import {
-  ChevronRight,
-  RefreshCw,
-  Ruler,
-  Shirt,
-  Star,
-  Truck,
-} from "lucide-react";
+import { ChevronRight, Ruler, Star } from "lucide-react";
 import { useRef, useState } from "react";
 import { DISCOUNT_PERCENT, type Product, formatVND, sizeRows } from "@/app/data/types";
 
@@ -272,19 +265,6 @@ export default function ProductDetail({ product }: { product: Product }) {
             </svg>
             Mua trên TikTok Shop
           </motion.a>
-
-          {/* Perks Row */}
-          <div className="mt-6 flex flex-wrap gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-dashed border-ink/40 bg-cream px-3 py-1 text-sm font-bold">
-              <Shirt size={16} className="text-honey" aria-hidden /> 100% Cotton Mát Lưng
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-dashed border-ink/40 bg-cream px-3 py-1 text-sm font-bold">
-              <RefreshCw size={16} className="text-candy" aria-hidden /> Đổi size 7 ngày
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-dashed border-ink/40 bg-cream px-3 py-1 text-sm font-bold">
-              <Truck size={16} className="text-mint" aria-hidden /> Giao nhanh 2h
-            </span>
-          </div>
         </div>
       </div>
 
