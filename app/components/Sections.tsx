@@ -37,7 +37,7 @@ function DealCard({ d, index, shouldShow }: { d: Product; index: number; shouldS
       className="sticker relative rounded-3xl bg-white p-5"
     >
       <TransitionLink href={`/products/${d.slug}`} aria-label={d.name} className="group block">
-        <div className="relative h-48 overflow-hidden rounded-2xl bg-honey/20">
+        <div className="relative aspect-square overflow-hidden rounded-2xl bg-honey/20">
           {d.minOldPrice != null && d.minOldPrice > d.minPrice && (
             <span className="sticker pointer-events-none absolute right-2.5 top-2.5 z-10 rotate-6 rounded-full bg-bubble px-2.5 py-0.5 text-xs font-bold">
               -{DISCOUNT_PERCENT}%

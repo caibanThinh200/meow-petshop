@@ -99,10 +99,10 @@ export default function Hero() {
             animate={isReady ? { opacity: 1, y: 0, rotate: c.rot } : { opacity: 0, y: -20, rotate: 0 }}
             whileHover={{ scale: 1.1, rotate: 0, transition: { duration: 0.2, delay: 0 } }}
             transition={{ duration: 0.5, ease: "easeOut", delay: 0.5 + i * 0.15 }}
-            className={`sticker absolute h-56 w-40 overflow-hidden rounded-3xl ${c.bg} bg-white`}
+            className={`sticker absolute aspect-square w-44 overflow-hidden rounded-3xl ${c.bg} bg-white`}
             style={{ left: `${i * 28}%`, top: `${i * 12}%` }}
           >
-            <Image src={c.src} alt={c.label} fill sizes="160px" className="object-cover" />
+            <Image src={c.src} alt={c.label} fill sizes="176px" className="object-cover" />
             <span className="absolute inset-x-0 bottom-0 bg-white/85 px-2 py-1 text-center text-sm font-bold">
               {c.label}
             </span>
